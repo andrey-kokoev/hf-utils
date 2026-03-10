@@ -1,0 +1,7 @@
+{
+  "name": "@hf-utils/tts",
+  "version": "0.0.1",
+  "description": "Russian TTS using Orpheus-3B via HuggingFace Inference API",
+  "private": true,
+  "type": "module"
+}

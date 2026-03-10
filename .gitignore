@@ -1,0 +1,48 @@
+# Environment
+.env
+.env.local
+.venv
+venv/
+env/
+.claude
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Node/pnpm
+node_modules/
+.pnpm-debug.log
+
+# Output files
+*.wav
+orpheus_output.wav

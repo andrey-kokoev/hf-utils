@@ -1,0 +1,10 @@
+{
+  "name": "hf-utils",
+  "version": "0.0.1",
+  "private": true,
+  "description": "HuggingFace utilities monorepo",
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=8.0.0"
+  }
+}
