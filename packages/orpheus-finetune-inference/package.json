@@ -1,7 +1,7 @@
 {
   "name": "@hf-utils/orpheus-finetune-inference",
   "version": "0.0.1",
-  "description": "Notebook package for Orpheus finetune inference",
+  "description": "Legacy reference notebook package for Orpheus finetune inference",
   "private": true,
   "type": "module",
   "scripts": {

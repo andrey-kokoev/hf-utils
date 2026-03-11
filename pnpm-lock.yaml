@@ -16,8 +16,6 @@ importers:
 
   packages/orpheus-finetune-inference-optimized: {}
 
-  packages/tts: {}
-
   packages/web:
     dependencies:
       vue:

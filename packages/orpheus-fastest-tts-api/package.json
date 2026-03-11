@@ -1,7 +1,7 @@
 {
   "name": "@hf-utils/orpheus-fastest-tts-api",
   "version": "0.0.1",
-  "description": "Notebook package for Orpheus fastest TTS API inference",
+  "description": "Legacy reference notebook package for Orpheus fastest TTS API inference",
   "private": true,
   "type": "module",
   "scripts": {
