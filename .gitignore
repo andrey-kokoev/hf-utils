@@ -3,6 +3,7 @@
 .env.local
 .venv
 **/.venv/
+**/.venv-*/
 venv/
 env/
 .claude
@@ -47,3 +48,4 @@ node_modules/
 # Output files
 *.wav
 orpheus_output.wav
+packages/api/data/history/

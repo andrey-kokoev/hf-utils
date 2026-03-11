@@ -1,9 +1,0 @@
-{
-  "id": "20260311T040231-e6db58c5",
-  "text": "The answer to the universe is 42",
-  "voice": "tara",
-  "model_id": "canopylabs/orpheus-3b-0.1-ft",
-  "sample_rate": 24000,
-  "samples": 126976,
-  "created_at": "2026-03-11T04:02:31.549428+00:00"
-}
