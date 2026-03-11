@@ -3,6 +3,10 @@
   "version": "0.0.1",
   "private": true,
   "description": "HuggingFace utilities monorepo",
+  "scripts": {
+    "dev:api": "powershell -ExecutionPolicy Bypass -File packages/api/start-api.ps1",
+    "dev:web": "pnpm --dir packages/web dev"
+  },
   "engines": {
     "node": ">=20.0.0",
     "pnpm": ">=8.0.0"

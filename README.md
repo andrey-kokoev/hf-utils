@@ -2,11 +2,25 @@
 
 A pnpm monorepo for HuggingFace utilities and experiments.
 
+## Status
+
+The supported path in this repo is the FastAPI + Vite app under `packages/api` and `packages/web`.
+
+The legacy Jupyter notebooks are currently experimental and are not considered a working/supported runtime inside this repository.
+
 ## Packages
 
-### `@hf-utils/tts`
+### `packages/api`
 
-Russian text-to-speech using Orpheus-3B via HuggingFace Inference API. The notebook generates audio tokens via the finetuned model and decodes them to 24kHz PCM audio using SNAC.
+FastAPI backend for Orpheus TTS generation, prompt persistence, replayable WAV history, and GPU-backed local inference.
+
+### `packages/web`
+
+Vite frontend for submitting prompts, selecting voices, controlling generation length/sampling, previewing decoded WAVs, and replaying saved runs.
+
+### Legacy notebooks
+
+The old notebook packages remain in the repo for reference only. They are not the recommended workflow and may not run correctly in the current project setup.
 
 ## Prerequisites
 
@@ -39,46 +53,29 @@ cp .env.example .env
 # Edit .env and paste your HuggingFace token
 ```
 
-### 3. Run the Notebook
+### 3. Run the App
 
-**Option A: Direct Jupyter (recommended)**
+Use the VS Code task:
+
 ```bash
-cd packages/tts
-uv run jupyter notebook orpheus_ru.ipynb
+App: Reset And Start
 ```
 
-**Option B: VSCode**
-- Open `packages/tts/orpheus_ru.ipynb` in VSCode
-- VSCode will auto-detect the uv environment
-- Select the detected kernel when prompted
+Or start the services manually:
 
-**Option C: Manual environment**
 ```bash
-# If you prefer to manually activate:
-source .venv/bin/activate
-cd packages/tts
-jupyter notebook orpheus_ru.ipynb
+powershell -ExecutionPolicy Bypass -File packages/api/start-api.ps1
+pnpm --dir packages/web dev
 ```
 
-**Note:** `uv run` automatically runs commands in the project environment — no manual activation needed.
+The web UI defaults to `http://127.0.0.1:5173` and the API defaults to `http://127.0.0.1:8000`.
 
-## Notebook Walkthrough
+## App Features
 
-The notebook has 6 executable cells:
-
-1. **Install Dependencies** - pip install required packages
-2. **Configuration** - Load HF_TOKEN and set model ID
-3. **Prompt Formatting** - Tokenizer setup + voice prefix handling
-4. **SNAC Decoder Helpers** - Audio codec functions for token→audio conversion
-5. **Inference** - Stream tokens from Orpheus model via HuggingFace API
-6. **Demo** - Generate Russian speech and play in notebook
-
-### Example Usage
-```python
-text = "Привет! Это тест системы синтеза речи на русском языке."
-audio = generate_speech(text, voice="tara")
-# Audio output: 24kHz PCM, int16 format
-```
+- local Orpheus inference through FastAPI
+- replayable prompt/output history persisted on disk
+- browser-side WAV inspection and waveform preview
+- voice selection and generation controls in the UI
 
 ## Technical Details
 
@@ -94,7 +91,7 @@ audio = generate_speech(text, voice="tara")
    - Output: 24kHz PCM audio
 
 ### Token Format
-- Input prompt: `[128259] + tokenized_text + [128009, 128260, 128261, 128257]`
+- Input prompt: `[128259] + tokenized_text + [128009, 128260]`
 - Generated tokens: `<custom_token_N>` where N ∈ [0, 2047]
 - Streaming: Process 28 tokens at a time (4 audio frames)
 
@@ -121,13 +118,17 @@ df -h
 
 ## Dependencies
 
-Core packages (see `packages/tts/package.json`):
-- `huggingface_hub` - Inference API client
-- `transformers` - Tokenizer loading
-- `snac` - Audio codec
-- `numpy` - Array operations
-- `soundfile` - WAV file I/O
-- `ipython` - Notebook display
+Core backend packages:
+- `fastapi`
+- `uvicorn`
+- `transformers`
+- `snac`
+- `torch`
+- `soundfile`
+
+Core frontend packages:
+- `vite`
+- `vue`
 
 ## License
 

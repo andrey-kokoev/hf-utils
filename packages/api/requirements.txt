@@ -1,0 +1,11 @@
+fastapi==0.115.12
+uvicorn==0.34.0
+python-dotenv==1.0.1
+huggingface-hub==1.6.0
+transformers==5.3.0
+snac==1.2.1
+numpy==2.4.3
+soundfile==0.13.1
+sentencepiece==0.2.1
+protobuf==7.34.0
+# Installed separately in setup.ps1 so the API venv gets a CUDA build instead of CPU-only torch.

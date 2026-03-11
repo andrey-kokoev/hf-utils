@@ -1,0 +1,11 @@
+{
+  "name": "@hf-utils/orpheus-finetune-inference",
+  "version": "0.0.1",
+  "description": "Notebook package for Orpheus finetune inference",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "setup:venv": "powershell -ExecutionPolicy Bypass -File ./setup.ps1",
+    "notebook": "powershell -ExecutionPolicy Bypass -File ./start-notebook.ps1"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "name": "@hf-utils/api",
+  "version": "0.0.1",
+  "description": "FastAPI backend for Orpheus TTS",
+  "private": true,
+  "scripts": {
+    "setup:venv": "powershell -ExecutionPolicy Bypass -File ./setup.ps1",
+    "dev": "powershell -ExecutionPolicy Bypass -File ./start-api.ps1"
+  }
+}
