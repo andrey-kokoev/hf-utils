@@ -1,11 +1,60 @@
 :root {
-  color-scheme: light;
+  color-scheme: dark;
   font-family: "Segoe UI", "Helvetica Neue", sans-serif;
-  background:
+  --page-background:
+    radial-gradient(circle at top left, rgba(238, 148, 44, 0.18), transparent 30%),
+    radial-gradient(circle at bottom right, rgba(69, 129, 255, 0.18), transparent 35%),
+    #0d1117;
+  --text-primary: #f3efe5;
+  --text-secondary: #b8b1a3;
+  --panel-background: rgba(17, 24, 33, 0.88);
+  --panel-border: rgba(166, 186, 219, 0.16);
+  --panel-shadow: rgba(0, 0, 0, 0.42);
+  --eyebrow: #f1b76d;
+  --status: #d7d0c3;
+  --field-background: rgba(10, 15, 22, 0.88);
+  --field-border: rgba(166, 186, 219, 0.18);
+  --button-background: #4a7dff;
+  --button-text: #f7f9ff;
+  --button-secondary-background: rgba(240, 181, 98, 0.14);
+  --button-secondary-text: #f0d7b0;
+  --error: #ff8d84;
+  --waveform-background: rgba(11, 17, 25, 0.94);
+  --waveform-line: rgba(172, 191, 219, 0.22);
+  --waveform-stroke: #7da4ff;
+  --history-border: rgba(166, 186, 219, 0.12);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --page-background:
     radial-gradient(circle at top left, rgba(252, 212, 121, 0.5), transparent 30%),
     radial-gradient(circle at bottom right, rgba(85, 154, 255, 0.25), transparent 35%),
     #f5efe5;
-  color: #1f1e1b;
+  --text-primary: #1f1e1b;
+  --text-secondary: #52452d;
+  --panel-background: rgba(255, 251, 245, 0.92);
+  --panel-border: rgba(75, 64, 43, 0.12);
+  --panel-shadow: rgba(43, 31, 10, 0.12);
+  --eyebrow: #7d6440;
+  --status: #66553b;
+  --field-background: rgba(255, 255, 255, 0.8);
+  --field-border: rgba(79, 61, 24, 0.18);
+  --button-background: #1f4dd8;
+  --button-text: #ffffff;
+  --button-secondary-background: #eadfc8;
+  --button-secondary-text: #3a2c14;
+  --error: #9f1f13;
+  --waveform-background: rgba(244, 238, 224, 0.92);
+  --waveform-line: rgba(96, 78, 45, 0.18);
+  --waveform-stroke: #1f4dd8;
+  --history-border: rgba(75, 64, 43, 0.12);
+}
+
+:root,
+body {
+  background: var(--page-background);
+  color: var(--text-primary);
 }
 
 * {
@@ -33,12 +82,19 @@ input {
 
 .panel {
   width: min(720px, 100%);
-  background: rgba(255, 251, 245, 0.92);
-  border: 1px solid rgba(75, 64, 43, 0.12);
+  background: var(--panel-background);
+  border: 1px solid var(--panel-border);
   border-radius: 24px;
   padding: 2rem;
-  box-shadow: 0 20px 50px rgba(43, 31, 10, 0.12);
+  box-shadow: 0 20px 50px var(--panel-shadow);
   backdrop-filter: blur(16px);
+}
+
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: center;
 }
 
 .eyebrow {
@@ -46,7 +102,7 @@ input {
   text-transform: uppercase;
   letter-spacing: 0.18em;
   font-size: 0.78rem;
-  color: #7d6440;
+  color: var(--eyebrow);
 }
 
 h1 {
@@ -58,7 +114,7 @@ h1 {
 .lede {
   margin: 0.8rem 0 1.8rem;
   max-width: 54ch;
-  color: #52452d;
+  color: var(--text-secondary);
 }
 
 .status {
@@ -67,7 +123,7 @@ h1 {
   gap: 0.65rem;
   align-items: center;
   margin-bottom: 1rem;
-  color: #66553b;
+  color: var(--status);
 }
 
 .field {
@@ -86,9 +142,19 @@ textarea,
 input {
   width: 100%;
   border-radius: 16px;
-  border: 1px solid rgba(79, 61, 24, 0.18);
+  border: 1px solid var(--field-border);
   padding: 0.9rem 1rem;
-  background: rgba(255, 255, 255, 0.8);
+  background: var(--field-background);
+  color: var(--text-primary);
+}
+
+select:focus,
+textarea:focus,
+input:focus,
+button:focus,
+.download:focus {
+  outline: 2px solid var(--waveform-stroke);
+  outline-offset: 2px;
 }
 
 .control-grid {
@@ -119,8 +185,8 @@ button,
 }
 
 button {
-  background: #1f4dd8;
-  color: white;
+  background: var(--button-background);
+  color: var(--button-text);
   cursor: pointer;
 }
 
@@ -130,17 +196,17 @@ button:disabled {
 }
 
 .download {
-  background: #eadfc8;
-  color: #3a2c14;
+  background: var(--button-secondary-background);
+  color: var(--button-secondary-text);
 }
 
 .error {
-  color: #9f1f13;
+  color: var(--error);
   margin-top: 1rem;
 }
 
 .meta {
-  color: #66553b;
+  color: var(--status);
   margin-top: 1rem;
 }
 
@@ -153,8 +219,8 @@ button:disabled {
   margin-top: 1rem;
   padding: 0.9rem 1rem 1rem;
   border-radius: 18px;
-  background: rgba(244, 238, 224, 0.92);
-  border: 1px solid rgba(75, 64, 43, 0.12);
+  background: var(--waveform-background);
+  border: 1px solid var(--panel-border);
 }
 
 .waveform-copy {
@@ -162,7 +228,7 @@ button:disabled {
   flex-wrap: wrap;
   gap: 0.75rem;
   margin-bottom: 0.65rem;
-  color: #5b4a31;
+  color: var(--status);
   font-size: 0.92rem;
 }
 
@@ -173,13 +239,13 @@ button:disabled {
 }
 
 .waveform line {
-  stroke: rgba(96, 78, 45, 0.18);
+  stroke: var(--waveform-line);
   stroke-width: 1;
 }
 
 .waveform polyline {
   fill: none;
-  stroke: #1f4dd8;
+  stroke: var(--waveform-stroke);
   stroke-width: 1.4;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -188,7 +254,7 @@ button:disabled {
 .history {
   margin-top: 2rem;
   padding-top: 1.5rem;
-  border-top: 1px solid rgba(75, 64, 43, 0.12);
+  border-top: 1px solid var(--history-border);
 }
 
 .history-header h2 {
@@ -206,19 +272,25 @@ button:disabled {
   gap: 1rem;
   align-items: start;
   padding: 1rem 0;
-  border-bottom: 1px solid rgba(75, 64, 43, 0.08);
+  border-bottom: 1px solid var(--history-border);
 }
 
 .history-text {
   margin: 0;
-  color: #1f1e1b;
+  color: var(--text-primary);
   white-space: pre-wrap;
 }
 
 .history-meta {
   margin: 0.45rem 0 0;
-  color: #66553b;
+  color: var(--status);
   font-size: 0.92rem;
+}
+
+.history-metrics {
+  margin: 0.35rem 0 0;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
 }
 
 .history-actions {
@@ -229,8 +301,23 @@ button:disabled {
 }
 
 .secondary-button {
-  background: #efe7d8;
-  color: #3a2c14;
+  background: var(--button-secondary-background);
+  color: var(--button-secondary-text);
+}
+
+.theme-toggle {
+  padding: 0.55rem 0.95rem;
+  background: transparent;
+  border: 1px solid var(--field-border);
+  color: var(--text-primary);
+}
+
+audio {
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] audio {
+  color-scheme: light;
 }
 
 @media (max-width: 640px) {

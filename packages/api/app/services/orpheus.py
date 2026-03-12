@@ -44,6 +44,9 @@ class GenerationResult:
     wav_bytes: bytes
     sample_rate: int
     samples: int
+    duration_seconds: float
+    generation_seconds: float
+    realtime_factor: float
     model_id: str
     voice: str
     text: str
@@ -58,6 +61,9 @@ class HistoryEntry:
     model_id: str
     sample_rate: int
     samples: int
+    duration_seconds: float
+    generation_seconds: float
+    realtime_factor: float
     created_at: str
 
 
@@ -125,6 +131,7 @@ class OrpheusTTSService:
             raise ValueError("Text must not be empty.")
 
         self.ensure_ready()
+        generation_started_at = time.perf_counter()
         input_ids = self._format_prompt_input_ids(cleaned_text, voice).to(self._device)
         attention_mask = torch.ones_like(input_ids, device=self._device)
         effective_max_new_tokens = max_new_tokens or self._settings.max_new_tokens
@@ -175,11 +182,17 @@ class OrpheusTTSService:
             raise RuntimeError("The model did not produce any audio tokens.")
 
         wav_bytes = self._to_wav_bytes(audio)
+        duration_seconds = float(audio.shape[0] / SAMPLE_RATE)
+        generation_seconds = time.perf_counter() - generation_started_at
+        realtime_factor = generation_seconds / duration_seconds if duration_seconds > 0 else 0.0
         result = GenerationResult(
             id=self._new_generation_id(),
             wav_bytes=wav_bytes,
             sample_rate=SAMPLE_RATE,
             samples=int(audio.shape[0]),
+            duration_seconds=duration_seconds,
+            generation_seconds=generation_seconds,
+            realtime_factor=realtime_factor,
             model_id=self._settings.model_id,
             voice=voice,
             text=cleaned_text,
@@ -200,6 +213,9 @@ class OrpheusTTSService:
                     model_id=payload["model_id"],
                     sample_rate=payload["sample_rate"],
                     samples=payload["samples"],
+                    duration_seconds=payload.get("duration_seconds", payload["samples"] / payload["sample_rate"]),
+                    generation_seconds=payload.get("generation_seconds", 0.0),
+                    realtime_factor=payload.get("realtime_factor", 0.0),
                     created_at=payload["created_at"],
                 )
             )
@@ -222,6 +238,9 @@ class OrpheusTTSService:
                     "model_id": result.model_id,
                     "sample_rate": result.sample_rate,
                     "samples": result.samples,
+                    "duration_seconds": result.duration_seconds,
+                    "generation_seconds": result.generation_seconds,
+                    "realtime_factor": result.realtime_factor,
                     "created_at": result.created_at,
                 },
                 indent=2,

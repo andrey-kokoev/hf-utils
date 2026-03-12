@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 
 const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL ?? "http://127.0.0.1:8000").replace(/\/$/, "");
+const themeStorageKey = "orpheus-theme";
 type VoiceOption = {
   id: string;
   label: string;
@@ -15,6 +16,9 @@ type HistoryEntry = {
   model_id: string;
   sample_rate: number;
   samples: number;
+  duration_seconds: number;
+  generation_seconds: number;
+  realtime_factor: number;
   created_at: string;
   audio_url: string;
   download_url: string;
@@ -24,7 +28,7 @@ const voices = ref<VoiceOption[]>([]);
 const historyEntries = ref<HistoryEntry[]>([]);
 const defaultVoice = ref("tara");
 const selectedVoice = ref("tara");
-const text = ref("The answer to the universe is 42.");
+const text = ref("The goal is not to provide a general integration platform, but to make sure each zone can continue operating safely, durably, and independently when the other side is slow, partitioned, or unavailable.");
 const maxNewTokens = ref(450);
 const temperature = ref(0.6);
 const topP = ref(0.95);
@@ -36,15 +40,30 @@ const waveformPath = ref("");
 const waveformFrames = ref<number | null>(null);
 const waveformDuration = ref<number | null>(null);
 const waveformPeak = ref<number | null>(null);
+const generationSeconds = ref<number | null>(null);
+const realtimeFactor = ref<number | null>(null);
 const backendState = ref("idle");
 const backendLoaded = ref(false);
 const backendDevice = ref("unknown");
 const backendError = ref("");
+const theme = ref<"light" | "dark">("dark");
 let healthPollHandle: number | null = null;
 
 const canSubmit = computed(
   () => text.value.trim().length > 0 && !isLoading.value && backendLoaded.value && backendState.value === "ready",
 );
+
+const themeLabel = computed(() => (theme.value === "dark" ? "Dark" : "Light"));
+
+function applyTheme(nextTheme: "light" | "dark") {
+  theme.value = nextTheme;
+  document.documentElement.dataset.theme = nextTheme;
+  window.localStorage.setItem(themeStorageKey, nextTheme);
+}
+
+function toggleTheme() {
+  applyTheme(theme.value === "dark" ? "light" : "dark");
+}
 
 function revokeAudioUrl() {
   if (audioUrl.value) {
@@ -58,6 +77,8 @@ function resetWaveform() {
   waveformFrames.value = null;
   waveformDuration.value = null;
   waveformPeak.value = null;
+  generationSeconds.value = null;
+  realtimeFactor.value = null;
 }
 
 function formatApiErrorDetail(detail: unknown): string {
@@ -158,6 +179,8 @@ async function fetchGenerationDefaults() {
 
 function openHistoryAudio(entry: HistoryEntry) {
   sampleRate.value = entry.sample_rate;
+  generationSeconds.value = entry.generation_seconds;
+  realtimeFactor.value = entry.realtime_factor;
   error.value = "";
   revokeAudioUrl();
   audioUrl.value = `${apiBaseUrl}${entry.audio_url}`;
@@ -270,7 +293,11 @@ async function submit() {
     const blob = await response.blob();
     audioUrl.value = URL.createObjectURL(blob);
     const rateHeader = response.headers.get("x-sample-rate");
+    const generationSecondsHeader = response.headers.get("x-generation-seconds");
+    const realtimeFactorHeader = response.headers.get("x-realtime-factor");
     sampleRate.value = rateHeader ? Number(rateHeader) : null;
+    generationSeconds.value = generationSecondsHeader ? Number(generationSecondsHeader) : null;
+    realtimeFactor.value = realtimeFactorHeader ? Number(realtimeFactorHeader) : null;
     await fetchHistory();
   } catch (cause) {
     error.value = cause instanceof Error ? cause.message : "Unknown synthesis error";
@@ -281,6 +308,12 @@ async function submit() {
 
 onMounted(async () => {
   try {
+    const storedTheme = window.localStorage.getItem(themeStorageKey);
+    if (storedTheme === "light" || storedTheme === "dark") {
+      applyTheme(storedTheme);
+    } else {
+      applyTheme(window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    }
     await fetchHealth();
     await fetchVoices();
     await fetchGenerationDefaults();
@@ -316,7 +349,12 @@ onBeforeUnmount(() => {
 <template>
   <main class="page">
     <section class="panel">
-      <p class="eyebrow">hf-utils</p>
+      <div class="panel-header">
+        <p class="eyebrow">hf-utils</p>
+        <button type="button" class="theme-toggle" @click="toggleTheme">
+          {{ themeLabel }} theme
+        </button>
+      </div>
       <h1>Orpheus TTS</h1>
       <p class="lede">
         FastAPI serves Orpheus inference. This Vite app sends text, receives a WAV response, and plays it back.
@@ -382,6 +420,8 @@ onBeforeUnmount(() => {
           <strong>Decoded WAV</strong>
           <span>{{ waveformFrames?.toLocaleString() }} frames</span>
           <span>{{ waveformDuration?.toFixed(2) }} s</span>
+          <span v-if="generationSeconds !== null">generated in {{ generationSeconds.toFixed(2) }} s</span>
+          <span v-if="realtimeFactor !== null">RTF {{ realtimeFactor.toFixed(2) }}x</span>
           <span>peak {{ waveformPeak?.toFixed(3) }}</span>
         </div>
         <svg class="waveform" viewBox="0 0 100 60" preserveAspectRatio="none" aria-label="Waveform preview">
@@ -401,6 +441,10 @@ onBeforeUnmount(() => {
             <p class="history-text">{{ entry.text }}</p>
             <p class="history-meta">
               {{ entry.voice }} · {{ new Date(entry.created_at).toLocaleString() }} · {{ entry.sample_rate }} Hz
+            </p>
+            <p class="history-metrics">
+              {{ entry.duration_seconds.toFixed(2) }} s audio · {{ entry.generation_seconds.toFixed(2) }} s generate ·
+              RTF {{ entry.realtime_factor.toFixed(2) }}x
             </p>
           </div>
           <div class="history-actions">

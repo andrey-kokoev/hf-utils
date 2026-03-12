@@ -44,6 +44,9 @@ class HistoryEntry(BaseModel):
     model_id: str
     sample_rate: int
     samples: int
+    duration_seconds: float
+    generation_seconds: float
+    realtime_factor: float
     created_at: str
     audio_url: str
     download_url: str
