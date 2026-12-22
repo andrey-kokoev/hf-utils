@@ -1,5 +1,5 @@
 [project]
-license-files = ["LICENSE"]
+license-files = ["LICENSE", "NOTICE"]
 name = "hf-utils"
 version = "0.0.1"
 description = "HuggingFace utilities monorepo"
